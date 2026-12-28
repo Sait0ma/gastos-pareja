@@ -1,0 +1,1557 @@
+
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Pulso Bimoneda — Control de Gastos en Pareja</title>
+<meta name="theme-color" content="#0f172a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Pulso Bimoneda" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Crect x='12' y='12' width='96' height='96' rx='22' fill='%2310b981'/%3E%3Ctext x='60' y='74' font-family='Arial' font-size='44' font-weight='900' text-anchor='middle' fill='%230f172a'%3E%E2%82%A1%24%3C/text%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%2310b981'/%3E%3Ctext x='60' y='76' font-family='Arial' font-size='46' font-weight='900' text-anchor='middle' fill='%230f172a'%3E%E2%82%A1%24%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+fontFamily: {
+sans: ['Inter', 'system-ui', 'sans-serif']
+}
+}
+}
+};
+</script>
+<style>
+body {
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+background-color: #020617;
+color: #f1f5f9;
+-webkit-tap-highlight-color: transparent;
+overscroll-behavior-y: contain;
+}
+.safe-bottom {
+padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+}
+.safe-top {
+padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
+}
+::-webkit-scrollbar {
+width: 4px;
+height: 4px;
+}
+::-webkit-scrollbar-track {
+background: transparent;
+}
+::-webkit-scrollbar-thumb {
+background: #334155;
+border-radius: 9999px;
+}
+</style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-950 text-slate-100 selection:bg-emerald-500/30">
+
+<div class="w-full max-w-md min-h-screen bg-slate-900 flex flex-col relative shadow-2xl border-x border-slate-800/80">
+
+<div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none hidden">
+<div id="toastBox" class="px-4 py-3 rounded-2xl shadow-2xl border flex items-center gap-2.5 text-xs font-semibold backdrop-blur-md"></div>
+</div>
+
+<header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 safe-top pb-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+<span class="text-slate-950 font-black text-xs tracking-tighter">₡/$</span>
+</div>
+<div class="min-w-0">
+<h1 class="text-sm font-extrabold tracking-tight text-white leading-none truncate">Pulso<span class="text-emerald-400">Bimoneda</span></h1>
+<button id="btnOpenSyncHeader" class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400 hover:text-emerald-300 transition">
+<span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span id="syncStatusText" class="truncate">Modo local • Toca para sincronizar</span>
+</button>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button id="btnOpenRateModal" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700/80 active:scale-95 transition border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" title="Ajustar tipo de cambio">
+<span id="rateDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+<span id="headerRateLabel" class="font-bold text-slate-100">$1 = ₡510.00</span>
+</button>
+<button id="btnOpenSyncIcon" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 transition" title="Sincronizar 2 Celulares">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+</svg>
+</button>
+</div>
+</div>
+
+<div class="flex items-center justify-between mt-3 gap-2">
+<div class="flex-1 flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-1.5">
+<svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+</svg>
+<input id="monthPicker" type="month" class="bg-transparent text-xs font-bold text-slate-100 w-full focus:outline-none cursor-pointer" />
+</div>
+<div class="flex bg-slate-800 p-0.5 rounded-xl border border-slate-700 shrink-0">
+<button id="btnViewCRC" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow">₡ CRC</button>
+<button id="btnViewUSD" class="px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-slate-200">$ USD</button>
+</div>
+</div>
+</header>
+
+<main id="mainContent" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4"></main>
+
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-3 pt-2 safe-bottom">
+<div class="grid grid-cols-5 items-center">
+<button data-tab="resumen" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-emerald-400 transition">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+<path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+</svg>
+<span class="text-[10px] font-bold">Resumen</span>
+</button>
+
+<button data-tab="movimientos" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+</svg>
+<span class="text-[10px] font-bold">Movimientos</span>
+</button>
+
+<div class="flex justify-center -mt-6">
+<button id="btnOpenAddExpense" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 hover:from-emerald-300 hover:to-teal-500 active:scale-95 text-slate-950 shadow-xl shadow-emerald-500/30 border-4 border-slate-900 flex items-center justify-center transition" title="Registrar Gasto">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+</svg>
+</button>
+</div>
+
+<button data-tab="fijos" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+</svg>
+<span class="text-[10px] font-bold">Fijos</span>
+</button>
+
+<button data-tab="pareja" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400 hover:text-slate-200 transition">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+</svg>
+<span class="text-[10px] font-bold">Pareja</span>
+</button>
+</div>
+</nav>
+</div>
+
+<!-- MODAL REGISTRAR GASTO -->
+<div id="modalAddExpense" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+<div class="bg-slate-900 border-t sm:border border-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold text-white">Registrar Gasto</h3>
+<button id="btnCloseAddExpense" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">✕</button>
+</div>
+<form id="formAddExpense" class="space-y-3.5">
+<div class="grid grid-cols-2 gap-2 bg-slate-800 p-1 rounded-2xl">
+<button type="button" id="btnExpCurrCRC" class="py-2 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow">En Colones (₡)</button>
+<button type="button" id="btnExpCurrUSD" class="py-2 rounded-xl text-xs font-extrabold transition text-slate-300">En Dólares ($)</button>
+</div>
+<div>
+<label id="lblExpAmount" class="text-xs text-slate-400 block mb-1">Monto pagado (₡)</label>
+<input id="inpExpAmount" type="number" step="any" min="0.01" placeholder="Ej. 18500" required class="w-full bg-slate-950 border border-slate-700 rounded-2xl px-4 py-3 text-xl font-black text-white focus:outline-none focus:border-emerald-500" />
+<p id="expConversionHint" class="text-[11px] text-emerald-400 mt-1 font-medium"></p>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="text-xs text-slate-400 block mb-1">Categoría</label>
+<select id="inpExpCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"></select>
+</div>
+<div>
+<label class="text-xs text-slate-400 block mb-1">¿Quién pagó?</label>
+<select id="inpExpPaidBy" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"></select>
+</div>
+</div>
+<div class="grid grid-cols-5 gap-2.5">
+<div class="col-span-2">
+<label class="text-xs text-slate-400 block mb-1">Fecha</label>
+<input id="inpExpDate" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div class="col-span-3">
+<label class="text-xs text-slate-400 block mb-1">Nota / Comercio (opcional)</label>
+<input id="inpExpNote" type="text" placeholder="Ej. Automercado, Gasolina..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+</div>
+</div>
+<button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">Guardar Gasto</button>
+</form>
+</div>
+</div>
+
+<!-- MODAL TIPO DE CAMBIO -->
+<div id="modalRate" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+<div class="bg-slate-900 border border-slate-800 w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold text-white">Tipo de Cambio ($ → ₡)</h3>
+<button id="btnCloseRateModal" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">✕</button>
+</div>
+<div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3.5 flex items-center justify-between">
+<div>
+<p id="rateSourceLabel" class="text-[11px] text-slate-400">Cotización automática del día</p>
+<p id="liveRateValueLabel" class="text-lg font-black text-emerald-400">$1 = ₡510.00</p>
+</div>
+<button id="btnRefreshLiveRate" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white transition">Actualizar</button>
+</div>
+<div class="space-y-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer">
+<input id="chkManualRate" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+<span class="text-xs text-slate-200 font-medium">Usar tipo de cambio manual de mi banco</span>
+</label>
+<div id="manualRateBox" class="hidden">
+<label class="text-[11px] text-slate-400 block mb-1">Colones por cada $1 USD</label>
+<input id="inpManualRate" type="number" step="0.01" min="100" placeholder="Ej. 506.50" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500" />
+</div>
+</div>
+<button id="btnSaveRate" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Guardar Tipo de Cambio</button>
+</div>
+</div>
+
+<!-- MODAL SINCRONIZACIÓN FIREBASE -->
+<div id="modalSync" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+<div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-base font-extrabold text-white">Sincronizar 2 Celulares</h3>
+<p class="text-[11px] text-slate-400">Conecta tu teléfono y el de tu pareja gratis en tiempo real</p>
+</div>
+<button id="btnCloseSyncModal" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">✕</button>
+</div>
+<div id="syncModalStatusBanner" class="rounded-2xl p-3 text-xs border bg-slate-800/60 border-slate-700 text-slate-300"></div>
+<div class="space-y-3">
+<div>
+<label class="text-xs font-bold text-slate-200 block mb-1">1. Pega aquí el bloque <code class="text-emerald-400">firebaseConfig</code> de tu proyecto Firebase</label>
+<textarea id="inpFirebaseConfigRaw" rows="5" placeholder='Puedes pegar todo el bloque const firebaseConfig = { apiKey: "...", projectId: "...", ... }; o JSON puro' class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3 text-xs font-mono text-emerald-200 focus:outline-none focus:border-emerald-500"></textarea>
+</div>
+<div>
+<label class="text-xs font-bold text-slate-200 block mb-1">2. Código Secreto de Hogar (mínimo 10 caracteres)</label>
+<input id="inpHouseholdCode" type="text" placeholder="Ej. familia-rodriguez-cr-2026" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+<p class="text-[11px] text-slate-400 mt-1">Escribe exactamente este mismo código en ambos celulares para que compartan los mismos datos.</p>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<button id="btnConnectFirebase" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">Conectar y Sincronizar en la Nube</button>
+<button id="btnDisconnectFirebase" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition hidden">Desconectar nube (volver a Modo Local)</button>
+</div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const FIREBASE_CONFIG_PREDEFINIDA = null;
+const CODIGO_HOGAR_PREDEFINIDO = null;
+
+const CATEGORIES = [
+{ id: 'supermercado', name: 'Supermercado', emoji: '🛒', color: '#10b981', isDiscretionary: false },
+{ id: 'restaurantes', name: 'Restaurantes / Afuera', emoji: '🍽️', color: '#f59e0b', isDiscretionary: true },
+{ id: 'transporte', name: 'Transporte / Gasolina', emoji: '⛽', color: '#3b82f6', isDiscretionary: false },
+{ id: 'hogar', name: 'Hogar / Servicios', emoji: '🏠', color: '#6366f1', isDiscretionary: false },
+{ id: 'salud', name: 'Salud / Farmacia', emoji: '💊', color: '#ef4444', isDiscretionary: false },
+{ id: 'entretenimiento', name: 'Entretenimiento', emoji: '🎬', color: '#ec4899', isDiscretionary: true },
+{ id: 'compras', name: 'Compras Personales', emoji: '🛍️', color: '#8b5cf6', isDiscretionary: true },
+{ id: 'otros', name: 'Otros / Hormiga', emoji: '✨', color: '#64748b', isDiscretionary: true }
+];
+
+const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const LOCAL_DATA_KEY = 'pulso_bimoneda_data_v1';
+const LOCAL_SYNC_CFG_KEY = 'pulso_bimoneda_firebase_cfg_v1';
+
+const now = new Date();
+const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+const todayISO = `${currentYM}-${String(now.getDate()).padStart(2, '0')}`;
+
+const getDefaultHouseholdData = () => ({
+profile: {
+p1Name: 'Yo',
+p1Salary: 0,
+p1Currency: 'USD',
+p2Name: 'Mi Pareja',
+p2Salary: 0,
+p2Currency: 'CRC',
+useManualRate: false,
+manualRate: 510
+},
+fixedExpenses: [],
+expenses: [],
+updatedAt: 0
+});
+
+const loadLocalData = () => {
+try {
+const raw = localStorage.getItem(LOCAL_DATA_KEY);
+if (!raw) return getDefaultHouseholdData();
+const parsed = JSON.parse(raw);
+return {
+...getDefaultHouseholdData(),
+...parsed,
+profile: {
+...getDefaultHouseholdData().profile,
+...(parsed.profile || {})
+}
+};
+} catch {
+return getDefaultHouseholdData();
+}
+};
+
+let state = {
+activeTab: 'resumen',
+selectedMonth: currentYM,
+displayCurrency: 'CRC',
+expFormCurrency: 'CRC',
+liveRate: 510.00,
+rateSource: 'Referencia base',
+showCoachReport: false,
+showFixedForm: false,
+syncStatus: 'local',
+syncErrorMsg: '',
+householdCode: '',
+data: loadLocalData()
+};
+
+let fbDb = null;
+let fbUnsubscribe = null;
+let isApplyingRemoteSnapshot = false;
+
+const getEffectiveRate = () => {
+const p = state.data.profile;
+if (p.useManualRate && Number(p.manualRate) > 0) return Number(p.manualRate);
+return Number(state.liveRate) || 510;
+};
+
+const toCRC = (amount, currency, customRate = null) => {
+const val = Number(amount) || 0;
+if (currency === 'CRC') return val;
+const r = customRate || getEffectiveRate();
+return val * r;
+};
+
+const toUSD = (amount, currency, customRate = null) => {
+const val = Number(amount) || 0;
+if (currency === 'USD') return val;
+const r = customRate || getEffectiveRate();
+return r > 0 ? val / r : 0;
+};
+
+const inDisplayCurrency = (crcVal, usdVal) => state.displayCurrency === 'CRC' ? crcVal : usdVal;
+
+const fmtMoney = (amount, currency = 'CRC') => {
+const num = Number(amount) || 0;
+if (currency === 'USD') return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+return '₡' + Math.round(num).toLocaleString('es-CR');
+};
+
+const getPrevYearMonth = (ym) => {
+const [y, m] = ym.split('-').map(Number);
+const d = new Date(y, m - 2, 1);
+return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
+
+const formatMonthLabel = (ym) => {
+if (!ym || !ym.includes('-')) return ym;
+const [y, m] = ym.split('-').map(Number);
+return `${MONTHS_ES[m - 1]} ${y}`;
+};
+
+const escapeHTML = (str) => String(str || '')
+.replace(/&/g, '&amp;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;');
+
+const showToast = (msg, type = 'success') => {
+const container = document.getElementById('toastContainer');
+const box = document.getElementById('toastBox');
+box.className = `px-4 py-3 rounded-2xl shadow-2xl border flex items-center gap-2.5 text-xs font-bold backdrop-blur-md ${
+type === 'error'
+? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+}`;
+box.textContent = msg;
+container.classList.remove('hidden');
+clearTimeout(window.__toastTimer);
+window.__toastTimer = setTimeout(() => container.classList.add('hidden'), 3200);
+};
+
+const parseFirebaseConfigInput = (rawText) => {
+if (!rawText || typeof rawText !== 'string') return null;
+const trimmed = rawText.trim();
+
+try {
+const direct = JSON.parse(trimmed);
+if (direct && direct.apiKey && direct.projectId) return direct;
+} catch {}
+
+const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+const extracted = {};
+
+for (const key of keys) {
+const regex = new RegExp(`["']?${key}["']?\\s*:\\s*["']([^"'\\s]+)["']`);
+const match = trimmed.match(regex);
+if (match && match[1]) extracted[key] = match[1].trim();
+}
+
+if (extracted.apiKey && extracted.projectId) {
+if (!extracted.authDomain) extracted.authDomain = `${extracted.projectId}.firebaseapp.com`;
+return extracted;
+}
+return null;
+};
+
+const persistData = async () => {
+state.data.updatedAt = Date.now();
+localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(state.data));
+
+if (fbDb && state.householdCode && !isApplyingRemoteSnapshot) {
+try {
+const ref = doc(fbDb, 'hogares', state.householdCode);
+await setDoc(ref, state.data);
+} catch (err) {
+console.error('Error sincronizando con Firebase:', err);
+state.syncStatus = 'error';
+state.syncErrorMsg = err.message || 'Error al guardar en la nube';
+updateHeaderUI();
+}
+}
+};
+
+const connectToFirebase = async (configObj, householdCode, silent = false) => {
+const cleanCode = String(householdCode || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+
+if (!configObj || !configObj.apiKey || !configObj.projectId) {
+showToast('El bloque firebaseConfig no es válido. Verifica apiKey y projectId.', 'error');
+return false;
+}
+
+if (cleanCode.length < 10) {
+showToast('El Código Secreto de Hogar debe tener al menos 10 caracteres.', 'error');
+return false;
+}
+
+state.syncStatus = 'connecting';
+state.householdCode = cleanCode;
+updateHeaderUI();
+
+try {
+if (fbUnsubscribe) {
+fbUnsubscribe();
+fbUnsubscribe = null;
+}
+
+const appName = `pulso_${configObj.projectId}`;
+const existing = getApps().find((a) => a.name === appName);
+const fbApp = existing || initializeApp(configObj, appName);
+const fbAuth = getAuth(fbApp);
+fbDb = getFirestore(fbApp);
+
+await signInAnonymously(fbAuth);
+
+const hogarRef = doc(fbDb, 'hogares', cleanCode);
+
+fbUnsubscribe = onSnapshot(hogarRef, async (snap) => {
+if (snap.exists()) {
+const remoteData = snap.data();
+isApplyingRemoteSnapshot = true;
+
+state.data = {
+...getDefaultHouseholdData(),
+...remoteData,
+profile: {
+...getDefaultHouseholdData().profile,
+...(remoteData.profile || {})
+},
+fixedExpenses: Array.isArray(remoteData.fixedExpenses) ? remoteData.fixedExpenses : [],
+expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : []
+};
+
+localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(state.data));
+isApplyingRemoteSnapshot = false;
+} else {
+await setDoc(hogarRef, { ...state.data, updatedAt: Date.now() });
+}
+
+state.syncStatus = 'synced';
+state.syncErrorMsg = '';
+updateHeaderUI();
+renderActiveTab();
+}, (err) => {
+console.error('Error en suscripción Firestore:', err);
+state.syncStatus = 'error';
+state.syncErrorMsg = 'Revisa que Anónimo esté activo en Authentication y las reglas de Firestore.';
+updateHeaderUI();
+if (!silent) showToast('Error de permisos en Firestore. Revisa las reglas.', 'error');
+});
+
+localStorage.setItem(LOCAL_SYNC_CFG_KEY, JSON.stringify({
+config: configObj,
+householdCode: cleanCode
+}));
+
+if (!silent) showToast('¡Conectado! Sincronizando en tiempo real');
+return true;
+
+} catch (err) {
+console.error('Error conectando Firebase:', err);
+state.syncStatus = 'error';
+state.syncErrorMsg = err.message || 'No se pudo iniciar sesión anónima';
+updateHeaderUI();
+if (!silent) showToast('Activa el acceso "Anónimo" en Firebase Authentication.', 'error');
+return false;
+}
+};
+
+const disconnectFirebase = () => {
+if (fbUnsubscribe) {
+fbUnsubscribe();
+fbUnsubscribe = null;
+}
+fbDb = null;
+state.syncStatus = 'local';
+state.householdCode = '';
+localStorage.removeItem(LOCAL_SYNC_CFG_KEY);
+updateHeaderUI();
+showToast('Modo local activado');
+};
+
+const fetchExchangeRate = async (notify = false) => {
+try {
+const res = await fetch('https://open.er-api.com/v6/latest/USD');
+if (!res.ok) throw new Error('Error HTTP');
+const json = await res.json();
+
+if (json?.rates?.CRC) {
+state.liveRate = Number(Number(json.rates.CRC).toFixed(2));
+state.rateSource = 'Automático hoy';
+updateHeaderUI();
+renderActiveTab();
+if (notify) showToast(`Tipo de cambio actualizado: ₡${state.liveRate}`);
+return;
+}
+} catch {
+state.rateSource = 'Respaldo local';
+if (notify) showToast('Sin conexión a tasa en vivo, usando respaldo', 'error');
+}
+updateHeaderUI();
+};
+
+const computeSummary = () => {
+const p = state.data.profile;
+const ym = state.selectedMonth;
+const prevYM = getPrevYearMonth(ym);
+
+const p1CRC = toCRC(p.p1Salary, p.p1Currency);
+const p1USD = toUSD(p.p1Salary, p.p1Currency);
+const p2CRC = toCRC(p.p2Salary, p.p2Currency);
+const p2USD = toUSD(p.p2Salary, p.p2Currency);
+
+const incomeCRC = p1CRC + p2CRC;
+const incomeUSD = p1USD + p2USD;
+
+const activeFixed = (state.data.fixedExpenses || []).filter((f) => f.active !== false);
+const fixedCRC = activeFixed.reduce((sum, f) => sum + toCRC(f.amount, f.currency), 0);
+const fixedUSD = activeFixed.reduce((sum, f) => sum + toUSD(f.amount, f.currency), 0);
+
+const allExpenses = state.data.expenses || [];
+
+const currVarList = allExpenses
+.filter((e) => (e.date || '').startsWith(ym))
+.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+const prevVarList = allExpenses.filter((e) => (e.date || '').startsWith(prevYM));
+
+const varCurrCRC = currVarList.reduce((s, e) => s + toCRC(e.amount, e.currency, e.rateUsed), 0);
+const varCurrUSD = currVarList.reduce((s, e) => s + toUSD(e.amount, e.currency, e.rateUsed), 0);
+const varPrevCRC = prevVarList.reduce((s, e) => s + toCRC(e.amount, e.currency, e.rateUsed), 0);
+const varPrevUSD = prevVarList.reduce((s, e) => s + toUSD(e.amount, e.currency, e.rateUsed), 0);
+
+const totalCurrCRC = fixedCRC + varCurrCRC;
+const totalCurrUSD = fixedUSD + varCurrUSD;
+const hasPrevMonthRecords = prevVarList.length > 0;
+const totalPrevCRC = hasPrevMonthRecords ? fixedCRC + varPrevCRC : 0;
+const totalPrevUSD = hasPrevMonthRecords ? fixedUSD + varPrevUSD : 0;
+const remainingCRC = incomeCRC - totalCurrCRC;
+const remainingUSD = incomeUSD - totalCurrUSD;
+const diffCRC = totalCurrCRC - totalPrevCRC;
+const diffUSD = totalCurrUSD - totalPrevUSD;
+const diffPct = totalPrevCRC > 0 ? ((totalCurrCRC - totalPrevCRC) / totalPrevCRC) * 100 : 0;
+
+const catMap = {};
+
+CATEGORIES.forEach((c) => {
+catMap[c.id] = {
+...c,
+crc: 0,
+usd: 0,
+varCRC: 0,
+prevCRC: 0,
+prevVarCRC: 0
+};
+});
+
+activeFixed.forEach((f) => {
+const cid = catMap[f.category] ? f.category : 'hogar';
+const cVal = toCRC(f.amount, f.currency);
+catMap[cid].crc += cVal;
+catMap[cid].usd += toUSD(f.amount, f.currency);
+if (hasPrevMonthRecords) catMap[cid].prevCRC += cVal;
+});
+
+currVarList.forEach((e) => {
+const cid = catMap[e.category] ? e.category : 'otros';
+const cVal = toCRC(e.amount, e.currency, e.rateUsed);
+catMap[cid].crc += cVal;
+catMap[cid].usd += toUSD(e.amount, e.currency, e.rateUsed);
+catMap[cid].varCRC += cVal;
+});
+
+prevVarList.forEach((e) => {
+const cid = catMap[e.category] ? e.category : 'otros';
+const cVal = toCRC(e.amount, e.currency, e.rateUsed);
+catMap[cid].prevCRC += cVal;
+catMap[cid].prevVarCRC += cVal;
+});
+
+const rankedCategories = Object.values(catMap)
+.filter((c) => c.crc > 0)
+.sort((a, b) => b.crc - a.crc)
+.map((c) => ({
+...c,
+pct: totalCurrCRC > 0 ? (c.crc / totalCurrCRC) * 100 : 0,
+deltaCRC: c.crc - c.prevCRC
+}));
+
+return {
+ym, prevYM, hasPrevMonthRecords, incomeCRC, incomeUSD,
+fixedCRC, fixedUSD, varCurrCRC, varCurrUSD,
+totalCurrCRC, totalCurrUSD, totalPrevCRC, totalPrevUSD,
+remainingCRC, remainingUSD, diffCRC, diffUSD, diffPct,
+currVarList, rankedCategories, catMap
+};
+};
+
+const buildEndOfMonthAdvice = (summary) => {
+const tips = [];
+const cur = state.displayCurrency;
+const conv = (crc) => cur === 'CRC' ? crc : toUSD(crc, 'CRC');
+
+const varCats = Object.values(summary.catMap)
+.filter((c) => c.varCRC > 0)
+.sort((a, b) => b.varCRC - a.varCRC);
+
+if (varCats.length > 0) {
+const topVar = varCats[0];
+const cut15 = topVar.varCRC * 0.15;
+tips.push({
+badge: 'Mayor gasto variable',
+title: `${topVar.emoji} ${topVar.name} fue su gasto diario #1`,
+text: `Destinaron ${fmtMoney(conv(topVar.varCRC), cur)} solo en movimientos variables de esta categoría. Si el próximo mes fijan un tope un 15% menor, liberarían ${fmtMoney(conv(cut15), cur)} directos al ahorro.`,
+potentialCRC: cut15
+});
+}
+
+if (summary.hasPrevMonthRecords) {
+const increased = Object.values(summary.catMap)
+.filter((c) => c.varCRC - c.prevVarCRC > 5000)
+.sort((a, b) => (b.varCRC - b.prevVarCRC) - (a.varCRC - a.prevVarCRC));
+
+if (increased.length > 0) {
+const spike = increased[0];
+const extra = spike.varCRC - spike.prevVarCRC;
+tips.push({
+badge: `Subió vs ${formatMonthLabel(summary.prevYM)}`,
+title: `${spike.emoji} Aumento en ${spike.name}`,
+text: `Gastaron ${fmtMoney(conv(extra), cur)} más que el mes pasado en ${spike.name}. Volver al nivel del mes anterior es la forma más rápida de recuperar ese monto.`,
+potentialCRC: extra * 0.75
+});
+}
+}
+
+const discretionaryCRC = Object.values(summary.catMap)
+.filter((c) => c.isDiscretionary)
+.reduce((s, c) => s + c.varCRC, 0);
+
+if (discretionaryCRC > 0) {
+const shareOfIncome = summary.incomeCRC > 0 ? (discretionaryCRC / summary.incomeCRC) * 100 : 0;
+const cut25 = discretionaryCRC * 0.25;
+
+tips.push({
+badge: 'Gustos y gastos hormiga',
+title: `🍽️ Comidas afuera, ocio y compras: ${fmtMoney(conv(discretionaryCRC), cur)}`,
+text: summary.incomeCRC > 0
+? `Representan el ${shareOfIncome.toFixed(1)}% del ingreso familiar combinado. Reducir una de cada cuatro salidas o compras impulsivas les ahorraría ${fmtMoney(conv(cut25), cur)} al mes.`
+: `Reducir un 25% estos gastos discrecionales les permitiría conservar ${fmtMoney(conv(cut25), cur)} adicionales.`,
+potentialCRC: cut25
+});
+}
+
+let healthLabel = 'Configura salarios para medir ahorro';
+let healthTone = 'text-slate-300 bg-slate-700/50';
+let savingsMsg = 'Agrega los ingresos mensuales de ambos en la pestaña "Pareja" para evaluar tu porcentaje real de ahorro.';
+
+if (summary.incomeCRC > 0) {
+const savingsRate = (summary.remainingCRC / summary.incomeCRC) * 100;
+const target20CRC = summary.incomeCRC * 0.2;
+
+if (savingsRate >= 20) {
+healthLabel = `Excelente • ${savingsRate.toFixed(1)}% ahorrado`;
+healthTone = 'text-emerald-300 bg-emerald-500/20';
+savingsMsg = `¡Superaron la regla recomendada del 20% (${fmtMoney(conv(target20CRC), cur)})! Aprovechen que parte del ingreso entra en dólares para separar ese excedente apenas reciban el pago.`;
+} else if (savingsRate >= 0) {
+const missingCRC = target20CRC - summary.remainingCRC;
+healthLabel = `Margen ajustado • ${savingsRate.toFixed(1)}% libre`;
+healthTone = 'text-amber-300 bg-amber-500/20';
+savingsMsg = `Cerraron en positivo, pero les faltaron ${fmtMoney(conv(missingCRC), cur)} para alcanzar el 20% de ahorro ideal (${fmtMoney(conv(target20CRC), cur)}).`;
+} else {
+healthLabel = `Sobregiro • ${fmtMoney(conv(Math.abs(summary.remainingCRC)), cur)}`;
+healthTone = 'text-rose-300 bg-rose-500/20';
+savingsMsg = `Este mes los gastos superaron el ingreso combinado por ${fmtMoney(conv(Math.abs(summary.remainingCRC)), cur)}. Prioricen recortar las categorías variables de arriba el próximo mes.`;
+}
+}
+
+const totalPotentialCRC = tips.reduce((s, t) => s + (t.potentialCRC || 0), 0);
+return { healthLabel, healthTone, savingsMsg, tips, totalPotentialCRC };
+};
+
+const updateHeaderUI = () => {
+const rate = getEffectiveRate();
+const isManual = state.data.profile.useManualRate;
+
+document.getElementById('headerRateLabel').textContent = `$1 = ₡${rate.toFixed(2)}`;
+
+document.getElementById('rateDot').className = `w-2 h-2 rounded-full ${
+isManual ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
+}`;
+
+const syncDot = document.getElementById('syncDot');
+const syncTxt = document.getElementById('syncStatusText');
+
+if (state.syncStatus === 'synced') {
+syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+syncTxt.textContent = 'En la nube • Sincronizado';
+} else if (state.syncStatus === 'connecting') {
+syncDot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-ping';
+syncTxt.textContent = 'Conectando nube...';
+} else if (state.syncStatus === 'error') {
+syncDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+syncTxt.textContent = 'Error nube • Guardado local';
+} else {
+syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+syncTxt.textContent = 'Modo local • Sincronizar 2 celulares';
+}
+
+document.getElementById('monthPicker').value = state.selectedMonth;
+
+const btnCRC = document.getElementById('btnViewCRC');
+const btnUSD = document.getElementById('btnViewUSD');
+
+if (state.displayCurrency === 'CRC') {
+btnCRC.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow';
+btnUSD.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-slate-200';
+} else {
+btnUSD.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow';
+btnCRC.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-slate-200';
+}
+
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+const isAct = btn.getAttribute('data-tab') === state.activeTab;
+btn.className = `nav-btn flex flex-col items-center gap-1 py-1 rounded-xl transition ${
+isAct ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+}`;
+});
+};
+
+const renderActiveTab = () => {
+const container = document.getElementById('mainContent');
+const s = computeSummary();
+const cur = state.displayCurrency;
+
+const isEmptyApp = s.incomeCRC === 0 &&
+(state.data.fixedExpenses || []).length === 0 &&
+(state.data.expenses || []).length === 0;
+
+const onboardingBanner = isEmptyApp ? `
+<div class="bg-gradient-to-br from-indigo-950/90 via-slate-800/90 to-slate-900 border border-indigo-500/30 rounded-3xl p-4 shadow-lg space-y-2.5">
+<div class="flex items-center justify-between">
+<span class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">Inicio Rápido</span>
+<span class="text-[11px] text-slate-400">100% Gratis</span>
+</div>
+<p class="text-xs text-slate-200 leading-relaxed">
+Configura tu salario en dólares y el de tu pareja en <strong>Pareja</strong>, conecta ambos teléfonos arriba en <strong>Sincronizar</strong> o prueba todo con datos de demostración de 2 meses.
+</p>
+<div class="flex flex-wrap gap-2 pt-1">
+<button data-action="load-demo" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold transition shadow">Cargar demo (2 meses)</button>
+<button data-action="goto-pareja" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">Configurar salarios</button>
+</div>
+</div>` : '';
+
+if (state.activeTab === 'resumen') {
+const usedPct = s.incomeCRC > 0 ? Math.min(100, Math.round((s.totalCurrCRC / s.incomeCRC) * 100)) : 0;
+const barColor = usedPct > 90 ? 'bg-rose-400' : usedPct > 75 ? 'bg-amber-300' : 'bg-emerald-300';
+const advice = buildEndOfMonthAdvice(s);
+
+container.innerHTML = `
+${onboardingBanner}
+
+<div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 shadow-xl border border-emerald-400/20">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-bold uppercase tracking-wider text-emerald-100/90">Disponible Restante • ${formatMonthLabel(s.ym)}</span>
+<span class="text-[11px] bg-black/30 px-2.5 py-0.5 rounded-full text-emerald-100 font-bold">
+${s.incomeCRC > 0 ? `${usedPct}% gastado` : 'Sin salario aún'}
+</span>
+</div>
+<div class="mt-2">
+<div class="text-3xl font-black text-white tracking-tight">
+${fmtMoney(inDisplayCurrency(s.remainingCRC, s.remainingUSD), cur)}
+</div>
+<div class="text-xs text-emerald-100/80 mt-0.5 font-medium">
+Equivale a ${cur === 'CRC' ? fmtMoney(s.remainingUSD, 'USD') : fmtMoney(s.remainingCRC, 'CRC')}
+</div>
+</div>
+<div class="mt-4 w-full h-2.5 bg-black/30 rounded-full overflow-hidden">
+<div class="h-full ${barColor} rounded-full transition-all duration-500" style="width:${Math.max(3, usedPct)}%"></div>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/15 text-xs">
+<div>
+<p class="text-emerald-100/75 text-[11px]">Ingreso Pareja</p>
+<p class="font-extrabold text-white truncate">${fmtMoney(inDisplayCurrency(s.incomeCRC, s.incomeUSD), cur)}</p>
+</div>
+<div>
+<p class="text-emerald-100/75 text-[11px]">Gastos Fijos</p>
+<p class="font-extrabold text-white truncate">${fmtMoney(inDisplayCurrency(s.fixedCRC, s.fixedUSD), cur)}</p>
+</div>
+<div>
+<p class="text-emerald-100/75 text-[11px]">Variables Mes</p>
+<p class="font-extrabold text-white truncate">${fmtMoney(inDisplayCurrency(s.varCurrCRC, s.varCurrUSD), cur)}</p>
+</div>
+</div>
+</div>
+
+<div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-extrabold text-white">Comparativa vs. ${formatMonthLabel(s.prevYM)}</h2>
+${s.hasPrevMonthRecords ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${s.diffCRC <= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${s.diffCRC <= 0 ? '↓' : '↑'} ${Math.abs(s.diffPct).toFixed(1)}%</span>` : ''}
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+<p class="text-[11px] text-slate-400">Gasto Total Este Mes</p>
+<p class="text-base font-black text-white mt-0.5">${fmtMoney(inDisplayCurrency(s.totalCurrCRC, s.totalCurrUSD), cur)}</p>
+</div>
+<div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
+<p class="text-[11px] text-slate-400">Mes Anterior</p>
+<p class="text-base font-extrabold text-slate-300 mt-0.5">${s.hasPrevMonthRecords ? fmtMoney(inDisplayCurrency(s.totalPrevCRC, s.totalPrevUSD), cur) : 'Sin registros'}</p>
+</div>
+</div>
+<p class="text-xs text-slate-300 bg-slate-900/60 px-3 py-2.5 rounded-xl border border-slate-800">
+${s.hasPrevMonthRecords
+? s.diffCRC <= 0
+? `¡Bien hecho! Llevan <strong>${fmtMoney(Math.abs(inDisplayCurrency(s.diffCRC, s.diffUSD)), cur)} menos</strong> de gasto que en ${formatMonthLabel(s.prevYM)}.`
+: `Ojo: Este mes llevan <strong>${fmtMoney(inDisplayCurrency(s.diffCRC, s.diffUSD), cur)} más</strong> de gasto que en ${formatMonthLabel(s.prevYM)}.`
+: `Cuando tengas gastos registrados en ${formatMonthLabel(s.prevYM)}, aquí verás automáticamente cuánto subió o bajó tu gasto.`}
+</p>
+</div>
+
+<div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-extrabold text-white">¿En qué se gasta más?</h2>
+<span class="text-[11px] text-slate-400">Fijos + Variables</span>
+</div>
+${s.rankedCategories.length === 0
+? `<div class="text-center py-6 text-xs text-slate-400">Aún no hay gastos en ${formatMonthLabel(s.ym)}. Toca el botón <strong>+</strong> abajo para registrar uno.</div>`
+: `<div class="space-y-3">
+${s.rankedCategories.map((c, idx) => `
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-base">${c.emoji}</span>
+<span class="font-bold text-slate-100 truncate">${idx === 0 ? '🔥 ' : ''}${c.name}</span>
+<span class="text-[11px] text-slate-400">(${c.pct.toFixed(0)}%)</span>
+</div>
+<div class="text-right shrink-0">
+<span class="font-extrabold text-white">${fmtMoney(inDisplayCurrency(c.crc, c.usd), cur)}</span>
+${s.hasPrevMonthRecords && Math.abs(c.deltaCRC) > 1000
+? `<span class="block text-[10px] ${c.deltaCRC <= 0 ? 'text-emerald-400' : 'text-rose-400'}">${c.deltaCRC <= 0 ? '↓' : '↑'} ${fmtMoney(Math.abs(inDisplayCurrency(c.deltaCRC, toUSD(c.deltaCRC, 'CRC'))), cur)} vs mes ant.</span>`
+: ''}
+</div>
+</div>
+<div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+<div class="h-full rounded-full" style="width:${Math.max(4, c.pct)}%; background:${c.color}"></div>
+</div>
+</div>`).join('')}
+</div>`}
+</div>
+
+<div class="bg-gradient-to-br from-violet-950/80 via-slate-900 to-slate-900 border border-violet-500/35 rounded-3xl p-4 space-y-3.5 shadow-lg">
+<div class="flex items-center justify-between gap-2">
+<div>
+<h2 class="text-sm font-extrabold text-white">✨ ¿Qué pudimos haber hecho mejor?</h2>
+<p class="text-[11px] text-violet-200/80">Diagnóstico inteligente de cierre de mes</p>
+</div>
+<button data-action="toggle-coach" class="px-3 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white text-xs font-extrabold transition shadow">
+${state.showCoachReport ? 'Ocultar' : 'Ver análisis'}
+</button>
+</div>
+${state.showCoachReport ? `
+<div class="space-y-3 pt-1">
+<div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+<div class="flex items-center justify-between gap-2">
+<span class="text-[11px] text-slate-400 font-semibold">Meta recomendada: 20% de ahorro</span>
+<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${advice.healthTone}">${advice.healthLabel}</span>
+</div>
+<p class="text-xs text-slate-200 leading-relaxed">${advice.savingsMsg}</p>
+</div>
+${advice.tips.length === 0
+? `<p class="text-xs text-slate-400 text-center py-2">Registra algunos gastos variables este mes para generar recomendaciones personalizadas.</p>`
+: advice.tips.map((t) => `
+<div class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-3.5 space-y-1">
+<span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">${t.badge}</span>
+<h4 class="text-xs font-extrabold text-white">${t.title}</h4>
+<p class="text-xs text-slate-300 leading-relaxed">${t.text}</p>
+</div>`).join('')}
+${advice.totalPotentialCRC > 0
+? `<div class="bg-emerald-950/60 border border-emerald-500/30 rounded-2xl p-3.5 text-xs text-emerald-200">
+💡 <strong>Potencial combinado de mejora:</strong> Aplicando estos ajustes el próximo mes podrían conservar cerca de <strong>${fmtMoney(inDisplayCurrency(advice.totalPotentialCRC, toUSD(advice.totalPotentialCRC, 'CRC')), cur)}</strong> adicionales.
+</div>`
+: ''}
+</div>` : ''}
+</div>`;
+}
+
+else if (state.activeTab === 'movimientos') {
+container.innerHTML = `
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-base font-extrabold text-white">Movimientos del Mes</h2>
+<p class="text-xs text-slate-400">${s.currVarList.length} gastos en ${formatMonthLabel(s.ym)}</p>
+</div>
+<button data-action="open-add-expense" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow">+ Registrar</button>
+</div>
+${s.currVarList.length === 0
+? `<div class="bg-slate-800/50 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+<div class="text-3xl">🧾</div>
+<p class="text-sm font-bold text-slate-200">Sin movimientos en ${formatMonthLabel(s.ym)}</p>
+<p class="text-xs text-slate-400">Toca el botón central <strong>+</strong> para anotar tus gastos diarios en colones o dólares.</p>
+</div>`
+: `<div class="space-y-2.5">
+${s.currVarList.map((e) => {
+const cat = CATEGORIES.find((c) => c.id === e.category) || CATEGORIES[CATEGORIES.length - 1];
+const eqOther = e.currency === 'CRC' ? fmtMoney(toUSD(e.amount, 'CRC', e.rateUsed), 'USD') : fmtMoney(toCRC(e.amount, 'USD', e.rateUsed), 'CRC');
+
+return `
+<div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-lg shrink-0">${cat.emoji}</div>
+<div class="min-w-0">
+<p class="text-sm font-bold text-white truncate">${escapeHTML(e.note || cat.name)}</p>
+<p class="text-[11px] text-slate-400 truncate">${cat.name} &bull; ${escapeHTML(e.paidBy || 'Yo')} &bull; ${e.date}</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="text-right">
+<p class="text-sm font-extrabold text-white">${fmtMoney(e.amount, e.currency)}</p>
+<p class="text-[11px] text-slate-400">≈ ${eqOther}</p>
+</div>
+<button data-delete-expense="${e.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Borrar">🗑️</button>
+</div>
+</div>`;
+}).join('')}
+</div>`}`;
+}
+
+else if (state.activeTab === 'fijos') {
+const list = state.data.fixedExpenses || [];
+
+container.innerHTML = `
+<div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+<div>
+<p class="text-xs text-slate-400">Total Gastos Fijos Activos</p>
+<p class="text-xl font-black text-white mt-0.5">${fmtMoney(s.fixedCRC, 'CRC')}</p>
+<p class="text-xs text-emerald-400 font-semibold">Equivale a ${fmtMoney(s.fixedUSD, 'USD')}</p>
+</div>
+<button data-action="toggle-fixed-form" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow">
+${state.showFixedForm ? 'Cerrar' : '+ Nuevo Fijo'}
+</button>
+</div>
+
+${state.showFixedForm ? `
+<form id="formAddFixed" class="bg-slate-800 border border-emerald-500/30 rounded-2xl p-4 space-y-3 shadow-lg">
+<h3 class="text-sm font-extrabold text-white">Agregar Gasto Fijo Mensual</h3>
+<div>
+<label class="text-xs text-slate-400 block mb-1">Nombre (Alquiler, Luz, Internet, Gym...)</label>
+<input id="inpFixName" type="text" required placeholder="Ej. Alquiler Apartamento" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="text-xs text-slate-400 block mb-1">Monto mensual</label>
+<input id="inpFixAmount" type="number" step="any" min="0.01" required placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div>
+<label class="text-xs text-slate-400 block mb-1">Moneda</label>
+<select id="inpFixCurrency" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+<option value="CRC">Colones (₡)</option>
+<option value="USD">Dólares ($)</option>
+</select>
+</div>
+</div>
+<div>
+<label class="text-xs text-slate-400 block mb-1">Categoría</label>
+<select id="inpFixCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500">
+${CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === 'hogar' ? 'selected' : ''}>${c.emoji} ${c.name}</option>`).join('')}
+</select>
+</div>
+<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">Guardar Gasto Fijo</button>
+</form>` : ''}
+
+${list.length === 0
+? `<div class="bg-slate-800/50 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+<div class="text-3xl">🔁</div>
+<p class="text-sm font-bold text-slate-200">Aún no tienes gastos fijos</p>
+<p class="text-xs text-slate-400">Registra alquiler, servicios o suscripciones para que se descuenten automáticamente cada mes.</p>
+</div>`
+: `<div class="space-y-2.5">
+${list.map((f) => {
+const isAct = f.active !== false;
+const cat = CATEGORIES.find((c) => c.id === f.category) || CATEGORIES[3];
+const eqOther = f.currency === 'CRC' ? fmtMoney(toUSD(f.amount, 'CRC'), 'USD') : fmtMoney(toCRC(f.amount, 'USD'), 'CRC');
+
+return `
+<div class="rounded-2xl p-3.5 border flex items-center justify-between gap-3 ${isAct ? 'bg-slate-800/60 border-slate-800' : 'bg-slate-900/40 border-slate-800/50 opacity-55'}">
+<div class="flex items-center gap-3 min-w-0">
+<button data-toggle-fixed="${f.id}" class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-black shrink-0 ${isAct ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600 text-transparent'}">✓</button>
+<div class="min-w-0">
+<p class="text-sm font-bold text-white truncate">${cat.emoji} ${escapeHTML(f.name)}</p>
+<p class="text-[11px] text-slate-400">${isAct ? 'Activo cada mes' : 'Pausado'}</p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<div class="text-right">
+<p class="text-sm font-extrabold text-white">${fmtMoney(f.amount, f.currency)}</p>
+<p class="text-[11px] text-slate-400">≈ ${eqOther}</p>
+</div>
+<button data-delete-fixed="${f.id}" class="p-2 rounded-xl text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">🗑️</button>
+</div>
+</div>`;
+}).join('')}
+</div>`}`;
+
+const formFixed = document.getElementById('formAddFixed');
+
+if (formFixed) {
+formFixed.addEventListener('submit', async (ev) => {
+ev.preventDefault();
+
+const name = document.getElementById('inpFixName').value.trim();
+const amount = parseFloat(document.getElementById('inpFixAmount').value);
+const currency = document.getElementById('inpFixCurrency').value;
+const category = document.getElementById('inpFixCategory').value;
+
+if (!name || isNaN(amount) || amount <= 0) return;
+
+state.data.fixedExpenses.unshift({
+id: 'fix_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+name,
+amount,
+currency,
+category,
+active: true
+});
+
+state.showFixedForm = false;
+await persistData();
+renderActiveTab();
+showToast('Gasto fijo guardado');
+});
+}
+}
+
+else if (state.activeTab === 'pareja') {
+const p = state.data.profile;
+
+container.innerHTML = `
+<div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-3xl p-5 space-y-1.5 shadow-lg">
+<span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">Ingreso Familiar Combinado</span>
+<div class="text-2xl font-black text-white">${fmtMoney(s.incomeCRC, 'CRC')}</div>
+<div class="text-xs text-slate-300">Equivalente hoy a <strong class="text-emerald-400">${fmtMoney(s.incomeUSD, 'USD')}</strong> (TC: ₡${getEffectiveRate().toFixed(2)})</div>
+</div>
+
+<form id="formCoupleSalaries" class="space-y-3.5">
+<div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Persona 1 (Ej. Salario en USD)</span>
+<span class="text-[11px] text-slate-400">≈ ${p.p1Currency === 'USD' ? fmtMoney(toCRC(p.p1Salary, 'USD'), 'CRC') : fmtMoney(toUSD(p.p1Salary, 'CRC'), 'USD')}</span>
+</div>
+<div>
+<label class="text-xs text-slate-400 block mb-1">Nombre</label>
+<input id="inpP1Name" type="text" value="${escapeHTML(p.p1Name)}" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div class="grid grid-cols-5 gap-2.5">
+<div class="col-span-3">
+<label class="text-xs text-slate-400 block mb-1">Salario Mensual Neto</label>
+<input id="inpP1Salary" type="number" step="any" min="0" value="${p.p1Salary || ''}" placeholder="Ej. 2200" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div class="col-span-2">
+<label class="text-xs text-slate-400 block mb-1">Moneda</label>
+<select id="inpP1Currency" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
+<option value="USD" ${p.p1Currency === 'USD' ? 'selected' : ''}>USD ($)</option>
+<option value="CRC" ${p.p1Currency === 'CRC' ? 'selected' : ''}>CRC (₡)</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Persona 2 (Tu Pareja)</span>
+<span class="text-[11px] text-slate-400">≈ ${p.p2Currency === 'USD' ? fmtMoney(toCRC(p.p2Salary, 'USD'), 'CRC') : fmtMoney(toUSD(p.p2Salary, 'CRC'), 'USD')}</span>
+</div>
+<div>
+<label class="text-xs text-slate-400 block mb-1">Nombre</label>
+<input id="inpP2Name" type="text" value="${escapeHTML(p.p2Name)}" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div class="grid grid-cols-5 gap-2.5">
+<div class="col-span-3">
+<label class="text-xs text-slate-400 block mb-1">Salario Mensual Neto</label>
+<input id="inpP2Salary" type="number" step="any" min="0" value="${p.p2Salary || ''}" placeholder="Ej. 780000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500" />
+</div>
+<div class="col-span-2">
+<label class="text-xs text-slate-400 block mb-1">Moneda</label>
+<select id="inpP2Currency" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500">
+<option value="CRC" ${p.p2Currency === 'CRC' ? 'selected' : ''}>CRC (₡)</option>
+<option value="USD" ${p.p2Currency === 'USD' ? 'selected' : ''}>USD ($)</option>
+</select>
+</div>
+</div>
+</div>
+
+<button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">Guardar Salarios del Hogar</button>
+</form>
+
+<div class="bg-slate-800/50 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+<h3 class="text-xs font-extrabold text-white">📱📱 Sincronización entre los 2 celulares</h3>
+<p class="text-xs text-slate-400">
+${state.syncStatus === 'synced'
+? `Conectados en tiempo real con el código de hogar: <strong class="text-emerald-400">${escapeHTML(state.householdCode)}</strong>`
+: 'Actualmente los datos viven en este teléfono. Conecta tu Firebase gratuito para sincronizar al instante con tu pareja.'}
+</p>
+<button data-action="open-sync" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition">Configurar Sincronización en la Nube</button>
+</div>
+
+<div class="grid grid-cols-2 gap-2.5 pt-1">
+<button data-action="load-demo" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">Cargar demo (2 meses)</button>
+<button data-action="clear-all" class="py-2.5 px-3 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 text-xs font-bold border border-rose-500/30 transition">Borrar registros</button>
+</div>`;
+
+document.getElementById('formCoupleSalaries').addEventListener('submit', async (ev) => {
+ev.preventDefault();
+
+state.data.profile.p1Name = document.getElementById('inpP1Name').value.trim() || 'Persona 1';
+state.data.profile.p1Salary = parseFloat(document.getElementById('inpP1Salary').value) || 0;
+state.data.profile.p1Currency = document.getElementById('inpP1Currency').value;
+
+state.data.profile.p2Name = document.getElementById('inpP2Name').value.trim() || 'Persona 2';
+state.data.profile.p2Salary = parseFloat(document.getElementById('inpP2Salary').value) || 0;
+state.data.profile.p2Currency = document.getElementById('inpP2Currency').value;
+
+await persistData();
+renderActiveTab();
+showToast('Salarios actualizados');
+});
+}
+};
+
+const loadDemoHousehold = async () => {
+const prevYM = getPrevYearMonth(currentYM);
+const r = getEffectiveRate();
+
+state.data = {
+profile: {
+p1Name: 'Yo (USD)',
+p1Salary: 2350,
+p1Currency: 'USD',
+p2Name: 'Mi Pareja (₡)',
+p2Salary: 760000,
+p2Currency: 'CRC',
+useManualRate: state.data.profile.useManualRate,
+manualRate: state.data.profile.manualRate
+},
+fixedExpenses: [
+{id: 'f1', name: 'Alquiler / Hipoteca', amount: 650, currency: 'USD', category: 'hogar', active: true},
+{id: 'f2', name: 'Electricidad y Agua', amount: 44000, currency: 'CRC', category: 'hogar', active: true},
+{id: 'f3', name: 'Internet Fibra + Streaming', amount: 34500, currency: 'CRC', category: 'hogar', active: true},
+{id: 'f4', name: 'Gimnasio Pareja', amount: 70, currency: 'USD', category: 'salud', active: true}
+],
+expenses: [
+{id: 'e1', amount: 142000, currency: 'CRC', category: 'supermercado', paidBy: 'Yo (USD)', date: `${currentYM}-04`, note: 'Supermercado quincena', rateUsed: r, createdAt: 10},
+{id: 'e2', amount: 58000, currency: 'CRC', category: 'supermercado', paidBy: 'Mi Pareja (₡)', date: `${currentYM}-14`, note: 'Feria y carnicería', rateUsed: r, createdAt: 11},
+{id: 'e3', amount: 72500, currency: 'CRC', category: 'restaurantes', paidBy: 'Yo (USD)', date: `${currentYM}-09`, note: 'Cena viernes y Uber Eats', rateUsed: r, createdAt: 12},
+{id: 'e4', amount: 64000, currency: 'CRC', category: 'restaurantes', paidBy: 'Mi Pareja (₡)', date: `${currentYM}-18`, note: 'Salidas restaurantes fin de semana', rateUsed: r, createdAt: 13},
+{id: 'e5', amount: 78000, currency: 'CRC', category: 'transporte', paidBy: 'Yo (USD)', date: `${currentYM}-11`, note: 'Gasolina y peajes', rateUsed: r, createdAt: 14},
+{id: 'e6', amount: 110, currency: 'USD', category: 'compras', paidBy: 'Yo (USD)', date: `${currentYM}-16`, note: 'Pedido Amazon', rateUsed: r, createdAt: 15},
+{id: 'e7', amount: 39000, currency: 'CRC', category: 'entretenimiento', paidBy: 'Mi Pareja (₡)', date: `${currentYM}-20`, note: 'Cine VIP y entradas', rateUsed: r, createdAt: 16},
+{id: 'p1', amount: 178000, currency: 'CRC', category: 'supermercado', paidBy: 'Yo (USD)', date: `${prevYM}-07`, note: 'Supermercado mensual', rateUsed: r, createdAt: 1},
+{id: 'p2', amount: 88000, currency: 'CRC', category: 'restaurantes', paidBy: 'Mi Pareja (₡)', date: `${prevYM}-15`, note: 'Restaurantes del mes', rateUsed: r, createdAt: 2},
+{id: 'p3', amount: 71000, currency: 'CRC', category: 'transporte', paidBy: 'Yo (USD)', date: `${prevYM}-19`, note: 'Gasolina mensual', rateUsed: r, createdAt: 3},
+{id: 'p4', amount: 36000, currency: 'CRC', category: 'salud', paidBy: 'Mi Pareja (₡)', date: `${prevYM}-22`, note: 'Farmacia', rateUsed: r, createdAt: 4}
+],
+updatedAt: Date.now()
+};
+
+state.selectedMonth = currentYM;
+state.showCoachReport = true;
+await persistData();
+updateHeaderUI();
+renderActiveTab();
+showToast('¡Datos de ejemplo de 2 meses cargados!');
+};
+
+const openAddExpenseModal = () => {
+const catSel = document.getElementById('inpExpCategory');
+catSel.innerHTML = CATEGORIES.map((c) => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+
+const p = state.data.profile;
+const paidSel = document.getElementById('inpExpPaidBy');
+
+paidSel.innerHTML = `
+<option value="${escapeHTML(p.p1Name)}">${escapeHTML(p.p1Name)}</option>
+<option value="${escapeHTML(p.p2Name)}">${escapeHTML(p.p2Name)}</option>
+<option value="Ambos">Ambos / Compartido</option>`;
+
+document.getElementById('inpExpDate').value = todayISO;
+document.getElementById('inpExpAmount').value = '';
+document.getElementById('inpExpNote').value = '';
+document.getElementById('expConversionHint').textContent = '';
+
+setExpenseModalCurrency('CRC');
+
+const modal = document.getElementById('modalAddExpense');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+
+setTimeout(() => document.getElementById('inpExpAmount').focus(), 80);
+};
+
+const closeAddExpenseModal = () => {
+const modal = document.getElementById('modalAddExpense');
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+};
+
+const setExpenseModalCurrency = (curr) => {
+state.expFormCurrency = curr;
+
+const btnCRC = document.getElementById('btnExpCurrCRC');
+const btnUSD = document.getElementById('btnExpCurrUSD');
+const lbl = document.getElementById('lblExpAmount');
+const inp = document.getElementById('inpExpAmount');
+
+if (curr === 'CRC') {
+btnCRC.className = 'py-2 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow';
+btnUSD.className = 'py-2 rounded-xl text-xs font-extrabold transition text-slate-300';
+lbl.textContent = 'Monto pagado (₡ Colones)';
+inp.placeholder = 'Ej. 18500';
+} else {
+btnUSD.className = 'py-2 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow';
+btnCRC.className = 'py-2 rounded-xl text-xs font-extrabold transition text-slate-300';
+lbl.textContent = 'Monto pagado ($ Dólares)';
+inp.placeholder = 'Ej. 35.50';
+}
+
+updateExpConversionHint();
+};
+
+const updateExpConversionHint = () => {
+const val = parseFloat(document.getElementById('inpExpAmount').value);
+const hint = document.getElementById('expConversionHint');
+
+if (isNaN(val) || val <= 0) {
+hint.textContent = '';
+return;
+}
+
+const r = getEffectiveRate();
+
+if (state.expFormCurrency === 'CRC') {
+hint.textContent = `Equivale a ${fmtMoney(toUSD(val, 'CRC'), 'USD')} (TC: ₡${r.toFixed(2)})`;
+} else {
+hint.textContent = `Equivale a ${fmtMoney(toCRC(val, 'USD'), 'CRC')} (TC: ₡${r.toFixed(2)})`;
+}
+};
+
+const openSyncModal = () => {
+const savedRaw = localStorage.getItem(LOCAL_SYNC_CFG_KEY);
+
+if (savedRaw) {
+try {
+const parsed = JSON.parse(savedRaw);
+document.getElementById('inpFirebaseConfigRaw').value = JSON.stringify(parsed.config, null, 2);
+document.getElementById('inpHouseholdCode').value = parsed.householdCode || '';
+} catch {}
+}
+
+const banner = document.getElementById('syncModalStatusBanner');
+const btnDisc = document.getElementById('btnDisconnectFirebase');
+
+if (state.syncStatus === 'synced') {
+banner.className = 'rounded-2xl p-3 text-xs border bg-emerald-950/60 border-emerald-500/40 text-emerald-200';
+banner.innerHTML = `✅ <strong>Conectado en la nube</strong> • Hogar: <code>${escapeHTML(state.householdCode)}</code>`;
+btnDisc.classList.remove('hidden');
+} else if (state.syncStatus === 'error') {
+banner.className = 'rounded-2xl p-3 text-xs border bg-rose-950/60 border-rose-500/40 text-rose-200';
+banner.textContent = `⚠️ ${state.syncErrorMsg || 'No se pudo conectar. Verifica tu configuración.'}`;
+btnDisc.classList.remove('hidden');
+} else {
+banner.className = 'rounded-2xl p-3 text-xs border bg-slate-800/70 border-slate-700 text-slate-300';
+banner.textContent = 'Modo local activo. Pega tu firebaseConfig gratuito y un Código Secreto de Hogar para sincronizar ambos teléfonos.';
+btnDisc.classList.add('hidden');
+}
+
+const modal = document.getElementById('modalSync');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+};
+
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+btn.addEventListener('click', () => {
+state.activeTab = btn.getAttribute('data-tab');
+updateHeaderUI();
+renderActiveTab();
+});
+});
+
+document.getElementById('monthPicker').addEventListener('change', (e) => {
+if (e.target.value) {
+state.selectedMonth = e.target.value;
+renderActiveTab();
+}
+});
+
+document.getElementById('btnViewCRC').addEventListener('click', () => {
+state.displayCurrency = 'CRC';
+updateHeaderUI();
+renderActiveTab();
+});
+
+document.getElementById('btnViewUSD').addEventListener('click', () => {
+state.displayCurrency = 'USD';
+updateHeaderUI();
+renderActiveTab();
+});
+
+document.getElementById('btnOpenAddExpense').addEventListener('click', openAddExpenseModal);
+document.getElementById('btnCloseAddExpense').addEventListener('click', closeAddExpenseModal);
+
+document.getElementById('btnExpCurrCRC').addEventListener('click', () => setExpenseModalCurrency('CRC'));
+document.getElementById('btnExpCurrUSD').addEventListener('click', () => setExpenseModalCurrency('USD'));
+document.getElementById('inpExpAmount').addEventListener('input', updateExpConversionHint);
+
+document.getElementById('formAddExpense').addEventListener('submit', async (ev) => {
+ev.preventDefault();
+
+const amount = parseFloat(document.getElementById('inpExpAmount').value);
+if (isNaN(amount) || amount <= 0) return;
+
+const dateVal = document.getElementById('inpExpDate').value || todayISO;
+
+const newExp = {
+id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+amount,
+currency: state.expFormCurrency,
+category: document.getElementById('inpExpCategory').value,
+paidBy: document.getElementById('inpExpPaidBy').value,
+date: dateVal,
+note: document.getElementById('inpExpNote').value.trim(),
+rateUsed: getEffectiveRate(),
+createdAt: Date.now()
+};
+
+state.data.expenses.unshift(newExp);
+
+const expMonth = dateVal.slice(0, 7);
+if (expMonth) state.selectedMonth = expMonth;
+
+closeAddExpenseModal();
+await persistData();
+updateHeaderUI();
+renderActiveTab();
+showToast('Gasto registrado');
+});
+
+document.getElementById('btnOpenRateModal').addEventListener('click', () => {
+document.getElementById('liveRateValueLabel').textContent = `$1 = ₡${state.liveRate.toFixed(2)}`;
+document.getElementById('rateSourceLabel').textContent = `Cotización del día (${state.rateSource})`;
+
+const chk = document.getElementById('chkManualRate');
+chk.checked = !!state.data.profile.useManualRate;
+
+document.getElementById('inpManualRate').value = state.data.profile.manualRate || state.liveRate;
+document.getElementById('manualRateBox').classList.toggle('hidden', !chk.checked);
+
+const modal = document.getElementById('modalRate');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+});
+
+document.getElementById('btnCloseRateModal').addEventListener('click', () => {
+const modal = document.getElementById('modalRate');
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+});
+
+document.getElementById('chkManualRate').addEventListener('change', (e) => {
+document.getElementById('manualRateBox').classList.toggle('hidden', !e.target.checked);
+});
+
+document.getElementById('btnRefreshLiveRate').addEventListener('click', () => fetchExchangeRate(true));
+
+document.getElementById('btnSaveRate').addEventListener('click', async () => {
+const useManual = document.getElementById('chkManualRate').checked;
+const val = parseFloat(document.getElementById('inpManualRate').value);
+
+state.data.profile.useManualRate = useManual;
+if (!isNaN(val) && val > 50) state.data.profile.manualRate = val;
+
+document.getElementById('modalRate').classList.add('hidden');
+document.getElementById('modalRate').classList.remove('flex');
+
+await persistData();
+updateHeaderUI();
+renderActiveTab();
+showToast('Tipo de cambio aplicado');
+});
+
+document.getElementById('btnOpenSyncHeader').addEventListener('click', openSyncModal);
+document.getElementById('btnOpenSyncIcon').addEventListener('click', openSyncModal);
+
+document.getElementById('btnCloseSyncModal').addEventListener('click', () => {
+document.getElementById('modalSync').classList.add('hidden');
+document.getElementById('modalSync').classList.remove('flex');
+});
+
+document.getElementById('btnConnectFirebase').addEventListener('click', async () => {
+const rawText = document.getElementById('inpFirebaseConfigRaw').value;
+const code = document.getElementById('inpHouseholdCode').value;
+const parsedCfg = parseFirebaseConfigInput(rawText);
+
+const ok = await connectToFirebase(parsedCfg, code, false);
+
+if (ok) {
+document.getElementById('modalSync').classList.add('hidden');
+document.getElementById('modalSync').classList.remove('flex');
+}
+});
+
+document.getElementById('btnDisconnectFirebase').addEventListener('click', () => {
+disconnectFirebase();
+document.getElementById('modalSync').classList.add('hidden');
+document.getElementById('modalSync').classList.remove('flex');
+});
+
+document.getElementById('mainContent').addEventListener('click', async (e) => {
+const actionBtn = e.target.closest('[data-action]');
+
+if (actionBtn) {
+const act = actionBtn.getAttribute('data-action');
+
+if (act === 'load-demo') await loadDemoHousehold();
+
+if (act === 'goto-pareja') {
+state.activeTab = 'pareja';
+updateHeaderUI();
+renderActiveTab();
+}
+
+if (act === 'toggle-coach') {
+state.showCoachReport = !state.showCoachReport;
+renderActiveTab();
+}
+
+if (act === 'open-add-expense') openAddExpenseModal();
+
+if (act === 'toggle-fixed-form') {
+state.showFixedForm = !state.showFixedForm;
+renderActiveTab();
+}
+
+if (act === 'open-sync') openSyncModal();
+
+if (act === 'clear-all') {
+state.data.expenses = [];
+state.data.fixedExpenses = [];
+await persistData();
+renderActiveTab();
+showToast('Registros limpiados');
+}
+
+return;
+}
+
+const delExp = e.target.closest('[data-delete-expense]');
+
+if (delExp) {
+const id = delExp.getAttribute('data-delete-expense');
+state.data.expenses = state.data.expenses.filter((x) => x.id !== id);
+await persistData();
+renderActiveTab();
+showToast('Gasto eliminado');
+return;
+}
+
+const togFix = e.target.closest('[data-toggle-fixed]');
+
+if (togFix) {
+const id = togFix.getAttribute('data-toggle-fixed');
+
+state.data.fixedExpenses = state.data.fixedExpenses.map((f) =>
+f.id === id ? {...f, active: f.active === false ? true : false} : f
+);
+
+await persistData();
+renderActiveTab();
+return;
+}
+
+const delFix = e.target.closest('[data-delete-fixed]');
+
+if (delFix) {
+const id = delFix.getAttribute('data-delete-fixed');
+state.data.fixedExpenses = state.data.fixedExpenses.filter((f) => f.id !== id);
+await persistData();
+renderActiveTab();
+showToast('Gasto fijo eliminado');
+}
+});
+
+updateHeaderUI();
+renderActiveTab();
+fetchExchangeRate(false);
+
+if (FIREBASE_CONFIG_PREDEFINIDA && CODIGO_HOGAR_PREDEFINIDO) {
+connectToFirebase(FIREBASE_CONFIG_PREDEFINIDA, CODIGO_HOGAR_PREDEFINIDO, true);
+} else {
+const savedSync = localStorage.getItem(LOCAL_SYNC_CFG_KEY);
+
+if (savedSync) {
+try {
+const parsed = JSON.parse(savedSync);
+if (parsed?.config && parsed?.householdCode) {
+connectToFirebase(parsed.config, parsed.householdCode, true);
+}
+} catch {}
+}
+}
+</script>
+</body>
+</html>
